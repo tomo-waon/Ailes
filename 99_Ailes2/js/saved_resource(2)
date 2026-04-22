@@ -1,0 +1,59 @@
+var coco_pid = 'AE5FE4033A7B6729380CADEF3147330A';
+var coco_page_design_id = '';
+var coco_site_id = '2961';
+var checkExcludeUrlRequest = new XMLHttpRequest();
+var currentUrl = location.href;
+var hasNewContactConversionTag = "";
+var checkExcludeUrlRequestURL = "//panda.kasika.io/exclude_url_checking/?pid=" + coco_pid + "&url=" + encodeURIComponent(currentUrl);
+
+if (document.readyState && document.readyState == 'loading') {
+    //コール時documentの準備ができていないケース
+    if (document.addEventListener) {
+        //IE以外
+        document.addEventListener('DOMContentLoaded', callCheckExcludeUrlRequest);
+    } else if (w.attachEvent) {
+        //IEのみ
+        document.attachEvent('DOMContentLoaded', callCheckExcludeUrlRequest);
+    }
+} else {
+    //GTMなどでreadyStateがcompleteしているケース
+    callCheckExcludeUrlRequest();
+}
+function callCheckExcludeUrlRequest(){
+    checkExcludeUrlRequest.open("get", checkExcludeUrlRequestURL, true);
+    checkExcludeUrlRequest.onreadystatechange = function (event) {
+        if (this.readyState === XMLHttpRequest.DONE && this.status  === 200) {
+            var res = JSON.parse(checkExcludeUrlRequest.responseText);
+            if (res && res.status == 'success' && res.is_exclude_url == false) {
+                (function () {
+                    var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
+                    g.type = 'text/javascript';
+                    g.async = true;
+                    g.defer = true;
+                    g.src = "//panda.kasika.io/tracking_s/run.php/?pid=" + coco_pid + '&page_design_id=' + coco_page_design_id + '';
+                    s.parentNode.insertBefore(g, s);
+                })();
+                if(hasNewContactConversionTag != ""){
+                    (function () {
+                        var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
+                        g.type = 'text/javascript';
+                        g.async = true;
+                        g.defer = true;
+                        g.src = "//pigeon.kasika.io/new_contact_conversion/?pid=" + coco_pid;
+                        s.parentNode.insertBefore(g, s);
+                    })();
+                }
+                var noscriptTag = document.createElement('noscript');
+                noscriptTag.innerHTML = '<p><img src="//piwik.kasika.io/piwik.php?idsite='+ coco_site_id +'" style="border:0;" alt="" /></p>';
+                document.body.appendChild(noscriptTag);
+            } else {
+                console.log(res.message);
+            }
+        }
+    };
+    checkExcludeUrlRequest.onerror = function (event) {
+    console.log(event.type);
+};
+checkExcludeUrlRequest.send(null);
+}
+

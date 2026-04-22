@@ -1,0 +1,563 @@
+
+var coco_site_id = 2961;
+var visitor_id;
+var coco_3_id = '';
+var coco_no_tracking = 0;
+var current_pid = 'AE5FE4033A7B6729380CADEF3147330A';
+var coco_3_pid = '';
+
+var data_share_company_pids;
+
+var insert_cid;
+
+if( coco_3_pid === '' )
+{
+    if( 1 < window.location.search.length ){
+        var query = window.location.search.substring( 1 );
+        var parameters = query.split( '&' );
+        for( var kasika_i = 0; kasika_i < parameters.length; kasika_i++ ){
+            var elements = parameters[kasika_i].split( '=' );
+            if( elements[0] === 'coco_pid' ){
+                coco_3_pid = elements[1];
+                break;
+            }
+        }
+    }
+}
+
+//正常系
+if(coco_3_pid === current_pid) {
+    insert_cid = true;
+}else {
+    //準正常系
+    if (Array.isArray(data_share_company_pids)) {
+        for (var kasika_i = 0, kasika_len = data_share_company_pids.length; kasika_i < kasika_len; ++kasika_i) {
+            if (coco_3_pid === data_share_company_pids[kasika_i]) {
+                insert_cid = true;
+            }
+        }
+    }
+}
+
+if( insert_cid )
+{
+    coco_3_id = '';
+}
+
+var KASIKA;
+
+var cp_page_design_id = 0;
+
+    var _paq = _paq || [];
+    var _visitor_id;
+    var coco_cid;
+    _paq.push([ function() {
+        visitor_id_send = this.getVisitorId();
+        _visitor_id = this.getVisitorId();
+
+        // キャンペーン場合、ページデザインをトラッキングため
+        if (cp_page_design_id != 0) {
+            this.setCustomVariable(2,'cp_page_design_id',cp_page_design_id,'page');
+        }
+
+        if (KASIKA) {
+            var KASIKA_MAIN_DOMAIN = "kasika.io";
+            if (KASIKA.cro_policies && !document.URL.match(KASIKA_MAIN_DOMAIN)) {
+                KASIKA.init();
+            }
+        }
+
+        this.setCustomVariable('1','cookie_visitor_id',visitor_id_send,'page');
+    }]);
+    _paq.push(["setCookieDomain", ""]);
+    if(!coco_no_tracking) _paq.push(['trackPageView']);
+    _paq.push(['enableLinkTracking']);
+
+    (function() {
+        var u="//piwik.kasika.io/";
+        _paq.push(['setTrackerUrl', u+'piwik.php']);
+        _paq.push(['setSiteId', coco_site_id]);
+        _paq.push(["enableHeartBeatTimer", 10]);
+        var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+        g.type='text/javascript'; g.async=true; g.defer=true; g.src=u+'piwik.js'; s.parentNode.insertBefore(g,s);
+    })();
+
+    coco_cid = GetCookie('_coco_cid');
+
+// -- Update pv-c Mapping
+    _paq.push([ function() {
+        visitor_id = this.getVisitorId();
+
+        var cid = GetCookie('_coco_cid');
+        if( !cid ){
+            if( insert_cid ) {
+                if (1 < window.location.search.length) {
+                    var query = window.location.search.substring(1);
+                    var parameters = query.split('&');
+                    for (var kasika_i = 0; kasika_i < parameters.length; kasika_i++) {
+                        var elements = parameters[kasika_i].split('=');
+                        if (elements[0] === 'coco_cid') {
+                            cid = elements[1];
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        if( !cid )
+        {
+            var request = new XMLHttpRequest();
+            var requestURL = "//panda.kasika.io/get_cid_with_sv.php?sid=" + coco_site_id + "&vid=" + visitor_id;
+            request.open("get", requestURL, false);
+            request.onload = function (event) {
+                if (request.readyState === 4) {
+                    if (request.status === 200) {
+                        var data = JSON.parse(request.responseText);
+                        //応答が200の場合は戻ってきたcidを入れる
+                        if( data.cid !== '' )
+                        {
+                            cid = data.cid;
+                            console.log( data.cid );
+                        }
+                    } else {
+                        console.log(request.responseText);
+                    }
+                }
+            };
+            request.onerror = function (event) {
+                console.log(event.type);
+            };
+            request.send(null);
+        }
+
+        var that = this
+
+        var count = 0;
+        var timer = setInterval(function () {
+            if (!cid) {
+                var _coco_cookie = GetCookie('_coco_cid');
+                cid = _coco_cookie ? _coco_cookie : '';
+            }
+
+            if (!visitor_id) {
+                visitor_id = that.getVisitorId();
+            }
+            
+            if (cid || coco_3_id !== '' || count > 60) {
+                var request = new XMLHttpRequest();
+                var requestURL = "//panda.kasika.io/update_pv-c.php?cid=" + cid + "&nt=" + coco_no_tracking + "&si=" + coco_site_id + "&vi=" + visitor_id + "&rndid=" + create_privateid(16) + '&3id=' + coco_3_id + '&url=' + encodeURIComponent(location.href);
+                request.open("get", requestURL, true);
+                request.onload = function (event) {
+                    if (request.readyState === 4) {
+                        if (request.status === 200) {
+                            console.log("successfile");
+                        } else {
+                            console.log("failfile");
+                        }
+                    }
+                };
+                request.onerror = function (event) {
+                    console.log(event.type);
+                };
+                request.send(null);
+                clearInterval(timer);
+            }
+            count++;
+        }, 500);
+    }]);
+
+    // -- random id (prevent js file caching)
+    function create_privateid( n ){
+        var CODE_TABLE = "0123456789"
+            + "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            + "abcdefghijklmnopqrstuvwxyz";
+        var r = "";
+        for (var kasika_i = 0, kasika_k = CODE_TABLE.length; kasika_i < n; kasika_i++){
+            r += CODE_TABLE.charAt(Math.floor(kasika_k * Math.random()));
+        }
+        return r;
+    }
+
+    function GetCookie( name )
+    {
+        var result = null;
+
+        var cookieName = name + '=';
+        var allcookies = document.cookie;
+
+        var position = allcookies.indexOf( cookieName );
+        if( position != -1 )
+        {
+            var startIndex = position + cookieName.length;
+
+            var endIndex = allcookies.indexOf( ';', startIndex );
+            if( endIndex == -1 )
+            {
+                endIndex = allcookies.length;
+            }
+
+            result = decodeURIComponent(
+                allcookies.substring( startIndex, endIndex ) );
+        }
+
+        return result;
+    }
+
+    function GetCookieByCookieSync( matchCookies )
+    {
+        if( matchCookies.length > 0 ){
+            var result = {};
+            var allCookies = ReadCookies();
+            for (kasika_i = 0; kasika_i < matchCookies.length; kasika_i++) {
+                var matchCookie = matchCookies[kasika_i];
+                if (matchCookie['match_type'] == 1) {
+                    // 全部一致
+                    if (allCookies[matchCookie['cookie_name']]) {
+                        result[matchCookie['cookie_name']] = decodeURIComponent(allCookies[matchCookie['cookie_name']]);
+                    }
+                } else if (matchCookie['match_type'] == 2) {
+                    // 部分一致
+                    for(var cookieName in allCookies) {
+                        if (allCookies.hasOwnProperty(cookieName)) {
+                            if (cookieName.indexOf(matchCookie['cookie_name']) !== -1) {
+                                var position = decodeURIComponent(allCookies[cookieName]).indexOf('.');
+                                var uid3rdpartyVisitorId;
+                                if (position == -1) {
+                                    uid3rdpartyVisitorId = decodeURIComponent(allCookies[cookieName]).indexOf('.');
+                                } else {
+                                    uid3rdpartyVisitorId = decodeURIComponent(allCookies[cookieName]).substring(0, position);
+                                }
+                                result[matchCookie['cookie_name']] = uid3rdpartyVisitorId;
+                            }
+                        }
+                    }
+                }
+            }
+            return encodeURIComponent(JSON.stringify(result));
+        }else{
+            return '';
+        }
+    }
+
+    function ReadCookies() {
+        var pairs = document.cookie.split(";");
+        var cookies = {};
+        for (var kasika_i=0; kasika_i<pairs.length; kasika_i++){
+            var pair = pairs[kasika_i].split("=");
+            cookies[(pair[0]+'').trim()] = unescape(pair.slice(1).join('='));
+        }
+        return cookies;
+    }
+
+            KASIKA = (function(){
+
+            // setting
+            var JQUERY_URL = "https://panda.kasika.io/" + 'js/popup/jquery-3.3.1.js';
+            // var JQUERY_EASING = "https://panda.kasika.io/" + 'js/popup/jquery.easing.1.3.js';
+            var TPL_URL = "https://panda.kasika.io/" + 'js/popup/tpl.js';
+            var LIB_URL = "https://panda.kasika.io/" + 'js/popup/lib.js';
+            var CRO_TOKEN = "2927829c8b6cba50831d59e33a1939dbf4f50bac";
+            var API_URL_HTTPS = "https://api.kasika.io/v1/";
+
+            var POPUP_VIEW_CLICK_URL = "https://api.kasika.io/v1/cro/popup-view-click";
+            var BUTTON_CLICK_URL = "https://api.kasika.io/v1/cro/button-click";
+            var DYNAMIC_INQUIRY_URL = "https://api.kasika.io/v1/cro/dynamic-inquiry-url";
+
+            var CRO_POLICY_URL_MATCH_PATTERNS = [{"url_match_pattern":"https:\/\/www.econ-fukushima.jp\/","url_match_type":1,"cro_policy_id":8917,"target_page_type":2},{"url_match_pattern":"https:\/\/www.econ-sendai.jp\/","url_match_type":1,"cro_policy_id":8925,"target_page_type":2}];
+            var CRO_POLICY_URL_UN_MATCH_PATTERNS = [{"url_match_pattern":null,"url_match_type":null,"cro_policy_id":8917,"target_page_type":2},{"url_match_pattern":null,"url_match_type":null,"cro_policy_id":8925,"target_page_type":2}];
+            var CRO_POLICIES = [{"id":8917,"company_id":2927,"policy_type":3,"policy_name":"\u3010PC\u3011\u798f\u5cf6\u5e97\u3000\u304a\u5ba2\u69d8\u306e\u304a\u58f0\u8a98\u5c0e","customer_tags":"","device_type":1,"target_page_type":2,"user_cvtag_user_group_id":0,"other_conversion_tags":"","download_file_url":"","logo_image_url":"","policy_link":"https:\/\/www.econ-fukushima.jp\/stafflist\/","target_window_type":1,"is_active":1,"priority":2,"show_session_date":0,"is_show_session":0,"is_use_dynamic_name":0,"is_use_dynamic_image":0,"is_auto_assign_cvtag_user_group_id":0,"is_use_dynamic_url":0,"is_display_period_usable":0,"start_date":null,"end_date":null,"dynamic_name_selector_pattern":"","dynamic_image_selector_pattern":"","dynamic_url_selector_pattern":"","dynamic_page_id_pattern":"","form_label":"","display_customer_type_status":0,"display_customer_type":"","display_customer_source_status":0,"display_customer_source":"","display_customer_stage_status":0,"display_customer_stage":"","display_customer_tags_status":0,"display_customer_tags":"","undisplay_customer_tags_status":0,"undisplay_customer_tags":"","display_registered_user":0,"display_unregistered_user":0,"display_registered_user_filter":0,"prioritze_unregistered_user":0,"display_anonymous_tags":"","display_anonymous_tags_status":0,"undisplay_anonymous_tags":"","undisplay_anonymous_tags_status":0,"del_date":null,"reg_date":"2023-01-19 09:35:47","last_update_date":"2023-01-25 11:21:04"},{"id":8925,"company_id":2927,"policy_type":3,"policy_name":"\u3010PC\u3011\u4ed9\u53f0\u5e97\u3000\u304a\u5ba2\u69d8\u306e\u304a\u58f0\u8a98\u5c0e","customer_tags":"","device_type":1,"target_page_type":2,"user_cvtag_user_group_id":0,"other_conversion_tags":"","download_file_url":"","logo_image_url":"","policy_link":"https:\/\/www.econ-sendai.jp\/stafflist\/","target_window_type":1,"is_active":1,"priority":4,"show_session_date":0,"is_show_session":0,"is_use_dynamic_name":0,"is_use_dynamic_image":0,"is_auto_assign_cvtag_user_group_id":0,"is_use_dynamic_url":0,"is_display_period_usable":0,"start_date":null,"end_date":null,"dynamic_name_selector_pattern":"","dynamic_image_selector_pattern":"","dynamic_url_selector_pattern":"","dynamic_page_id_pattern":"","form_label":"","display_customer_type_status":0,"display_customer_type":"","display_customer_source_status":0,"display_customer_source":"","display_customer_stage_status":0,"display_customer_stage":"","display_customer_tags_status":0,"display_customer_tags":"","undisplay_customer_tags_status":0,"undisplay_customer_tags":"","display_registered_user":0,"display_unregistered_user":0,"display_registered_user_filter":0,"prioritze_unregistered_user":0,"display_anonymous_tags":"","display_anonymous_tags_status":0,"undisplay_anonymous_tags":"","undisplay_anonymous_tags_status":0,"del_date":null,"reg_date":"2023-01-20 14:03:25","last_update_date":"2023-01-25 11:12:22"}];
+            var CRO_POLICY_ACTIONS = [{"id":10505,"company_id":2927,"policy_type":3,"policy_name":"\u3010PC\u3011\u4ed9\u53f0\u5e97\u3000\u304a\u5ba2\u69d8\u306e\u304a\u58f0\u8a98\u5c0e","customer_tags":"","device_type":1,"target_page_type":2,"user_cvtag_user_group_id":0,"other_conversion_tags":"","download_file_url":"","logo_image_url":"","policy_link":"https:\/\/www.econ-sendai.jp\/stafflist\/","target_window_type":1,"is_active":1,"priority":4,"show_session_date":0,"is_show_session":0,"is_use_dynamic_name":0,"is_use_dynamic_image":0,"is_auto_assign_cvtag_user_group_id":0,"is_use_dynamic_url":0,"is_display_period_usable":0,"start_date":null,"end_date":null,"dynamic_name_selector_pattern":"","dynamic_image_selector_pattern":"","dynamic_url_selector_pattern":"","dynamic_page_id_pattern":"","form_label":"","display_customer_type_status":0,"display_customer_type":"","display_customer_source_status":0,"display_customer_source":"","display_customer_stage_status":0,"display_customer_stage":"","display_customer_tags_status":0,"display_customer_tags":"","undisplay_customer_tags_status":0,"undisplay_customer_tags":"","display_registered_user":0,"display_unregistered_user":0,"display_registered_user_filter":0,"prioritze_unregistered_user":0,"display_anonymous_tags":"","display_anonymous_tags_status":0,"undisplay_anonymous_tags":"","undisplay_anonymous_tags_status":0,"del_date":null,"reg_date":"2023-01-25 11:16:29","last_update_date":"2023-01-25 11:16:29","cro_policy_id":8925,"action_type":1,"img_width":0,"action_name":"\u304a\u5ba2\u69d8\u306e\u304a\u58f0\u8a98\u5c0e","action_color":"rgba(164,221,0,1)","display_position":1,"display_position_sp":1,"action_header":"\u304a\u5ba2\u69d8\u304b\u3089\u9802\u3044\u305f\u30b9\u30bf\u30c3\u30d5\u306e\u30ec\u30d3\u30e5\u30fc\u3082\u63b2\u8f09\u3057\u3066\u3044\u307e\u3059\uff01\u305c\u3072\u3054\u89a7\u304f\u3060\u3055\u3044\uff01","action_content":"\u6211\u3005\u306f\u672a\u6765\u3092\u304a\u5ba2\u69d8\u3068\u4e00\u7dd2\u306b\u898b\u3064\u3081\u3001\u611f\u52d5\u3084\u9a5a\u304d\u3001\u30bb\u30f3\u30b9\u306e\u3042\u308b\u63d0\u6848\u3092\u5fc3\u304c\u3051\u3066\u5bfe\u5fdc\u81f4\u3057\u307e\u3059\u3002","action_image_url":"https:\/\/kasika-parts.s3.ap-northeast-1.amazonaws.com\/b3757e73b4bfb806a01e23d01fc2149b99a21b9e\/74b2722423245cc95d44ab03ce651a8f7dba404b.jpg","action_button_text":"\u304a\u5ba2\u69d8\u306e\u304a\u58f0\u306f\u30b3\u30c1\u30e9\uff01","action_timing":"3","action_timing_setting":"","action_link":"","display_count":0,"click_count":0,"customer_count":0,"cro_action_policy_id":10505},{"id":10489,"company_id":2927,"policy_type":3,"policy_name":"\u3010PC\u3011\u798f\u5cf6\u5e97\u3000\u304a\u5ba2\u69d8\u306e\u304a\u58f0\u8a98\u5c0e","customer_tags":"","device_type":1,"target_page_type":2,"user_cvtag_user_group_id":0,"other_conversion_tags":"","download_file_url":"","logo_image_url":"","policy_link":"https:\/\/www.econ-fukushima.jp\/stafflist\/","target_window_type":1,"is_active":1,"priority":2,"show_session_date":0,"is_show_session":0,"is_use_dynamic_name":0,"is_use_dynamic_image":0,"is_auto_assign_cvtag_user_group_id":0,"is_use_dynamic_url":0,"is_display_period_usable":0,"start_date":null,"end_date":null,"dynamic_name_selector_pattern":"","dynamic_image_selector_pattern":"","dynamic_url_selector_pattern":"","dynamic_page_id_pattern":"","form_label":"","display_customer_type_status":0,"display_customer_type":"","display_customer_source_status":0,"display_customer_source":"","display_customer_stage_status":0,"display_customer_stage":"","display_customer_tags_status":0,"display_customer_tags":"","undisplay_customer_tags_status":0,"undisplay_customer_tags":"","display_registered_user":0,"display_unregistered_user":0,"display_registered_user_filter":0,"prioritze_unregistered_user":0,"display_anonymous_tags":"","display_anonymous_tags_status":0,"undisplay_anonymous_tags":"","undisplay_anonymous_tags_status":0,"del_date":null,"reg_date":"2023-01-25 11:20:39","last_update_date":"2023-01-25 11:20:39","cro_policy_id":8917,"action_type":1,"img_width":0,"action_name":"\u304a\u5ba2\u69d8\u306e\u304a\u58f0\u8a98\u5c0e","action_color":"rgba(164,221,0,1)","display_position":1,"display_position_sp":1,"action_header":"\u304a\u5ba2\u69d8\u304b\u3089\u9802\u3044\u305f\u30b9\u30bf\u30c3\u30d5\u306e\u30ec\u30d3\u30e5\u30fc\u3082\u63b2\u8f09\u3057\u3066\u3044\u307e\u3059\uff01\u305c\u3072\u3054\u89a7\u304f\u3060\u3055\u3044\uff01","action_content":"\u6211\u3005\u306f\u672a\u6765\u3092\u304a\u5ba2\u69d8\u3068\u4e00\u7dd2\u306b\u898b\u3064\u3081\u3001\u611f\u52d5\u3084\u9a5a\u304d\u3001\u30bb\u30f3\u30b9\u306e\u3042\u308b\u63d0\u6848\u3092\u5fc3\u304c\u3051\u3066\u5bfe\u5fdc\u81f4\u3057\u307e\u3059\u3002","action_image_url":"https:\/\/kasika-parts.s3.ap-northeast-1.amazonaws.com\/b3757e73b4bfb806a01e23d01fc2149b99a21b9e\/6e55d14e7c69d9c5f9b5ddbc8017057e03124fa3.jpg","action_button_text":"\u304a\u5ba2\u69d8\u306e\u304a\u58f0\u306f\u30b3\u30c1\u30e9\uff01","action_timing":"3","action_timing_setting":"","action_link":"","display_count":0,"click_count":0,"customer_count":0,"cro_action_policy_id":10489}];
+
+            var INQUIRY_URL = "https://kasika.io/cro/inquiry.php?coid=8C9AB125180FE7C505BDCF3BC6A62079D05C80C1&policy_action_id=";
+            var CUSTOM_CSS = [];
+
+            var IS_ACTIVE_KASIKA_LOGO = "0"
+            var IS_ACTIVE_LINK = "0"
+            var POWERED_BY_KASIKA_IMAGE_URL = "https://panda.kasika.io//images/powered_by_KASIKA.svg";
+            var COMPANY_ID = "";
+            var cookie_sync = GetCookieByCookieSync(JSON.parse('[]'));
+
+            return {
+                // for property
+                // 共通
+                color_txt: "#000",
+                display_position_sp: "bottom", // top / bottom:SP表示位置
+                position_fix: "",
+                visit_user_count: 0,
+                visitor_id: _visitor_id,
+                coco_cid : coco_3_id,
+                inquiry_url: INQUIRY_URL,
+                _kasika_id: "KA01922883930101",
+                cro_popup_view_click_url: POPUP_VIEW_CLICK_URL,
+                cro_button_click_url: BUTTON_CLICK_URL,
+                cro_dynamic_inquiry_url: DYNAMIC_INQUIRY_URL,
+                cro_token: CRO_TOKEN,
+                cro_policies: CRO_POLICIES,
+                session_count: "",
+                api_url_https: API_URL_HTTPS,
+                show_session_date: 0,
+                company_id: 0,
+                is_show_session: 0,
+                is_use_dynamic_name: 0,
+                is_use_dynamic_image: 0,
+                is_use_dynamic_url: 0,
+                is_auto_assign_cvtag_user_group_id: 0,
+                dynamic_name_selector_pattern: "",
+                dynamic_image_selector_pattern: "",
+                dynamic_url_selector_pattern: "",
+                dynamic_page_id_pattern: "",
+                action_header: "",
+                default_action_header: "",
+                custom_css: CUSTOM_CSS,
+                policy_type: 0,
+                powered_by_kasika_image_url: POWERED_BY_KASIKA_IMAGE_URL,
+                is_active_kasika_logo: IS_ACTIVE_KASIKA_LOGO,
+                is_active_link: IS_ACTIVE_LINK,
+
+                init: function() {
+                    if (typeof CRO_POLICY_URL_MATCH_PATTERNS === 'object') {
+                        Object.keys(CRO_POLICY_URL_MATCH_PATTERNS).some(function(key, index) {
+                            if (key != index) {
+                                return false;
+                            }
+                            if ((CRO_POLICY_URL_MATCH_PATTERNS[index].url_match_type == '1' && document.URL == CRO_POLICY_URL_MATCH_PATTERNS[index].url_match_pattern && CRO_POLICY_URL_MATCH_PATTERNS[index].target_page_type == '2') ||
+                                (CRO_POLICY_URL_MATCH_PATTERNS[index].url_match_type == '2' && (document.URL.indexOf(CRO_POLICY_URL_MATCH_PATTERNS[index].url_match_pattern) != -1) && CRO_POLICY_URL_MATCH_PATTERNS[index].target_page_type == '2') ||
+                                (CRO_POLICY_URL_MATCH_PATTERNS[index].target_page_type == '1')) {
+                                if (!KASIKA.existsCroPolicyUnMatchPattern(CRO_POLICY_URL_MATCH_PATTERNS[index].cro_policy_id) &&
+                                    KASIKA.isDisplayFromCustomer(CRO_POLICY_URL_MATCH_PATTERNS[index].cro_policy_id) &&
+                                    KASIKA.setCroPolicyProperty(CRO_POLICY_URL_MATCH_PATTERNS[index].cro_policy_id)
+                                ) {
+                                    KASIKA.loadKasikaLibrary();
+                                    return true;
+                                }
+                            }
+                        });
+                    }
+                },
+                existsCroPolicyUnMatchPattern: function(cro_policy_id) {
+                    var is_exist = false;
+                    if (typeof CRO_POLICY_URL_UN_MATCH_PATTERNS === 'object') {
+                        Object.keys(CRO_POLICY_URL_UN_MATCH_PATTERNS).some(function(key, index) {
+                            if (key != index) {
+                                return false;
+                            }
+                            if (cro_policy_id == CRO_POLICY_URL_UN_MATCH_PATTERNS[index].cro_policy_id) {
+                                if (CRO_POLICY_URL_UN_MATCH_PATTERNS[index].url_match_type == '1' && document.URL == CRO_POLICY_URL_UN_MATCH_PATTERNS[index].url_match_pattern) {
+                                    is_exist = true;
+                                } else if (CRO_POLICY_URL_UN_MATCH_PATTERNS[index].url_match_type == '2' && (document.URL.indexOf(CRO_POLICY_URL_UN_MATCH_PATTERNS[index].url_match_pattern) != -1)) {
+                                    is_exist = true;
+                                }
+                            }
+                        });
+                    }
+                    return is_exist;
+                },
+                setCroPolicyProperty: function(cro_policy_id) {
+
+                    var now = new Date();
+                    var year = now.getFullYear();
+                    var month = ("0" + (now.getMonth() + 1)).slice(-2);
+                    var day = ("0" + now.getDate()).slice(-2);
+                    var hour = ("0" + now.getHours()).slice(-2);
+                    var min = ("0" + now.getMinutes()).slice(-2);
+                    var sec = ("0" + now.getSeconds()).slice(-2);
+                    var now_datetime = year + '-' + month + '-' + day + ' ' + hour + ':' + min + ':' + sec;
+                    var is_match = false;
+
+                    if (typeof CRO_POLICIES === 'object') {
+                        // cro_policy 検索
+                        Object.keys(CRO_POLICIES).some(function(key, index) {
+                            if (key != index) {
+                                return false;
+                            }
+                            if (CRO_POLICIES[index].id == cro_policy_id) {
+
+                                if (CRO_POLICIES[index].is_display_period_usable == 1) {
+
+                                    if (CRO_POLICIES[index].start_date && CRO_POLICIES[index].end_date &&
+                                        (CRO_POLICIES[index].start_date > now_datetime || CRO_POLICIES[index].end_date < now_datetime)) {
+                                        return false;
+                                    } else if (CRO_POLICIES[index].start_date && !CRO_POLICIES[index].end_date &&
+                                        CRO_POLICIES[index].start_date > now_datetime) {
+                                        return false;
+                                    } else if (!CRO_POLICIES[index].start_date && CRO_POLICIES[index].end_date &&
+                                        CRO_POLICIES[index].end_date < now_datetime) {
+                                        return false;
+                                    }
+                                }
+
+                                if (CRO_POLICIES[index].target_window_type == 1) {
+                                    KASIKA.target_window_type = '_blank';
+                                } else {
+                                    KASIKA.target_window_type = '_self';
+                                }
+
+                                KASIKA.policy_type = CRO_POLICIES[index].policy_type;
+
+                                // リンク誘導
+                                if (CRO_POLICIES[index].policy_type == 3) {
+                                    KASIKA.inquiry_url = CRO_POLICIES[index].policy_link;
+                                }
+
+                                KASIKA.setCroPolicyActionProperty(cro_policy_id, CRO_POLICIES[index].policy_type);
+
+                                is_match = true;
+                            }
+                        });
+                    }
+
+                    return is_match;
+                },
+                setCroPolicyActionProperty: function(cro_policy_id, policy_type) {
+                    if (typeof CRO_POLICY_ACTIONS === 'object') {
+                        // cro_policy_action 検索
+                        Object.keys(CRO_POLICY_ACTIONS).some(function(key, index){
+                            if (key != index) {
+                                return false;
+                            }
+                            if (CRO_POLICY_ACTIONS[index].cro_policy_id == cro_policy_id) {
+                                // cro_policy_action
+                                KASIKA.action_color = CRO_POLICY_ACTIONS[index].action_color;
+                                KASIKA.default_action_header = CRO_POLICY_ACTIONS[index].action_header;
+                                KASIKA.is_show_session = CRO_POLICY_ACTIONS[index].is_show_session;
+                                KASIKA.company_id = CRO_POLICY_ACTIONS[index].company_id;
+                                KASIKA.show_session_date = CRO_POLICY_ACTIONS[index].show_session_date;
+                                KASIKA.is_use_dynamic_image = CRO_POLICY_ACTIONS[index].is_use_dynamic_image;
+                                KASIKA.is_use_dynamic_name = CRO_POLICY_ACTIONS[index].is_use_dynamic_name;
+                                KASIKA.is_use_dynamic_url = CRO_POLICY_ACTIONS[index].is_use_dynamic_url;
+                                KASIKA.is_auto_assign_cvtag_user_group_id = CRO_POLICY_ACTIONS[index].is_auto_assign_cvtag_user_group_id;
+                                KASIKA.dynamic_name_selector_pattern = CRO_POLICY_ACTIONS[index].dynamic_name_selector_pattern;
+                                KASIKA.dynamic_image_selector_pattern = CRO_POLICY_ACTIONS[index].dynamic_image_selector_pattern;
+                                KASIKA.dynamic_url_selector_pattern = CRO_POLICY_ACTIONS[index].dynamic_url_selector_pattern;
+                                KASIKA.dynamic_page_id_pattern = CRO_POLICY_ACTIONS[index].dynamic_page_id_pattern;
+                                KASIKA.popup_height = 'auto';
+                                KASIKA.cro_policy_action_id = CRO_POLICY_ACTIONS[index].cro_action_policy_id;
+                                KASIKA.action_button_text = CRO_POLICY_ACTIONS[index].action_button_text;
+                                KASIKA.action_image_url = CRO_POLICY_ACTIONS[index].action_image_url;
+                                KASIKA.action_link = CRO_POLICY_ACTIONS[index].action_link;
+                                KASIKA.action_timing = CRO_POLICY_ACTIONS[index].action_timing;
+                                KASIKA.action_timing_setting = CRO_POLICY_ACTIONS[index].action_timing_setting;
+                                KASIKA.action_type = CRO_POLICY_ACTIONS[index].action_type;
+                                KASIKA.img_width = CRO_POLICY_ACTIONS[index].img_width;
+
+                                if (CRO_POLICY_ACTIONS[index].action_content) {
+                                    KASIKA.action_content = CRO_POLICY_ACTIONS[index].action_content.replace(/\r?\n/g, '<br>');
+                                } else {
+                                    KASIKA.action_content = "";
+                                }
+
+                                // お問い合わせURL作成
+                                if (policy_type == 1 || policy_type == 2) {
+                                    KASIKA.inquiry_url = KASIKA.inquiry_url + CRO_POLICY_ACTIONS[index].cro_action_policy_id;
+                                }
+
+                                if (CRO_POLICY_ACTIONS[index].display_position == 1) {
+                                    KASIKA.display_position = 'right';
+                                } else {
+                                    KASIKA.display_position = 'left';
+                                }
+
+                                if (CRO_POLICY_ACTIONS[index].display_position_sp == 2) {
+                                    KASIKA.display_position_sp = 'top';
+                                }
+
+                                return true;
+                            }
+                        })
+                    }
+                },
+                isDisplayFromCustomer : function(cro_policy_id){
+                    var now = Date.now()
+                    var query = 'cpid='+cro_policy_id+'&date='+now+'&cc='+cookie_sync;
+                    if( this.coco_cid || _visitor_id ){
+                        if( this.coco_cid ){
+                            //ToDo:consolelogは最終的に削除するよ
+                            console.log('Confirm display setting with coco_cid :',this.coco_cid);
+                            query += '&cid='+this.coco_cid+'&vid='+_visitor_id;
+                        }else if( _visitor_id ){
+                            //ToDo:consolelogは最終的に削除するよ
+                            console.log('Confirm display setting with visitor_id :',_visitor_id);
+                            query += '&vid='+_visitor_id;
+                        }
+                    }else{
+                        //ToDo:consolelogは最終的に削除するよ
+                        console.log('visitor_id & coco_cid is not exist');
+                    }
+                    var xmlHttp;
+                    xmlHttp = new XMLHttpRequest();
+                    xmlHttp.open("GET", "https://panda.kasika.io/cro_display_check.php?"+query, false);
+                    xmlHttp.send(null);
+                    var res = JSON.parse(xmlHttp.responseText);
+                    console.log(res);
+                    if( res && res.status == 1 ){
+                        return true;
+                    }
+                    return false;
+                },
+                loadKasikaLibrary: function() {
+                    KASIKA.loadScript(JQUERY_URL, function() {
+                        KASIKA.loadLibrary(TPL_URL);
+                        KASIKA.loadLibrary(LIB_URL);
+                    });
+                },
+                loadScript: function(url, callback) {
+                    var script = document.createElement('script');
+                    script.async = true;
+                    script.src = url;
+
+                    var entry = document.getElementsByTagName('script')[0];
+                    entry.parentNode.insertBefore(script, entry);
+
+                    script.onload = script.onreadystatechange = function() {
+                        var rdyState = script.readyState;
+
+                        if (!rdyState || /complete|loaded/.test(script.readyState)) {
+                            callback();
+                            script.onload = null;
+                            script.onreadystatechange = null;
+                        }
+                    };
+                },
+                loadLibrary: function (url, integrity) {
+                    var script = document.createElement('script'),
+                        entry = document.getElementsByTagName('script')[0];
+                    script.async = true;
+                    script.src   = url;
+
+                    if (integrity) {
+                        script.integrity = integrity;
+                        script.crossOrigin = 'anonymous'
+                    }
+
+                    entry.parentNode.insertBefore(script, entry);
+                },
+                loadStyleSheet: function (url) {
+                    var link = document.createElement('link');
+
+                    link.rel  = 'stylesheet';
+                    link.type = 'text/css';
+                    link.href = url;
+
+                    var entry = document.getElementsByTagName('script')[0];
+                    entry.parentNode.insertBefore(link, entry);
+                },
+                version: function (a,op,b) {
+                    a = a.split('.');
+                    b = b.split('.');
+
+                    var ia,ib;
+                    var limit = Math.max(a.length,b.length);
+                    while(limit--)
+                    {
+                        ia = parseInt(a.shift() || 0);
+                        ib = parseInt(b.shift() || 0);
+
+                        if(ia != ib)
+                            break;
+                    }
+                    return eval([ia,op,ib].join(' '));
+                }
+            }
+        })();
+
